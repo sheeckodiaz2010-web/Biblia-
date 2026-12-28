@@ -19,7 +19,7 @@ h2{font-family:Georgia,serif;font-size:34px;margin:0 0 4px}.sub{color:var(--mut)
 .v{font-family:var(--font);font-size:var(--fs);line-height:1.75;padding:5px 8px;border-radius:10px;cursor:pointer}
 .v:hover{background:var(--panel2)}.v.sel{outline:2px solid var(--acc);background:var(--panel)}
 .v sup{color:var(--acc);font-weight:700;font-size:.62em;margin-right:7px}
-.refmark{display:inline-flex;align-items:center;gap:2px;vertical-align:super;background:linear-gradient(180deg,#e8bc63,#b7791f);color:#fff;font-family:system-ui,sans-serif;font-size:11px;font-weight:900;line-height:1;padding:3px 6px;border-radius:999px;margin:0 7px 0 2px;box-shadow:0 2px 6px #0003;white-space:nowrap}.v.hasref sup{color:var(--acc2)}
+.refmark{display:inline-flex;align-items:center;gap:3px;vertical-align:middle;background:#8a5a2b;color:#fff;font-family:system-ui,sans-serif;font-size:13px;font-weight:900;line-height:1;padding:5px 8px;border:2px solid #e8bc63;border-radius:999px;margin:0 8px 0 2px;box-shadow:0 2px 8px #0005;white-space:nowrap}.v.hasref{border-left:6px solid #d9a441;background:color-mix(in srgb,var(--panel) 72%,#e8bc63)}.v.hasref sup{color:#8a5a2b;font-size:.78em}
 .v.fav sup:after{content:' ★'} .v.noted{border-left:4px solid var(--acc2)}
 .hl-amarillo{background:#ffe08a!important;color:#2b2118}.hl-verde{background:#bfe3b4!important;color:#1d2b18}.hl-rosa{background:#f6c6d3!important;color:#33151d}.hl-azul{background:#bcd7f5!important;color:#14263d}.hl-morado{background:#ddc7f5!important;color:#2a1745}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.tabs button{padding:7px 9px;font-size:14px}
@@ -241,7 +241,7 @@ function openChapters(bi){let b=B[bi];$('modalBody').innerHTML='<h2>'+b.n+'</h2>
 function openVerses(){let b=B[S.bi];$('modalBody').innerHTML='<h2>'+b.n+' '+S.ch+'</h2><div class="sub">Elige versículo</div><div class="chapterGrid">'+b.c[S.ch-1].map((_,i)=>'<button class="'+(i+1===S.v?'on':'')+'" onclick="closeModal();go(S.bi,S.ch,'+(i+1)+')">'+(i+1)+'</button>').join('')+'</div><div class="row" style="margin-top:16px"><button onclick="closeModal()">Cerrar</button></div>';$('modal').style.display='flex'}
 function closeModal(){$('modal').style.display='none';closePanels()}
 function toTop(){$('main').scrollTo({top:0,behavior:'smooth'})}
-function renderMain(){renderChapterBar();let b=B[S.bi],h='<h2>'+b.n+' '+S.ch+'</h2><div class="sub">Reina-Valera 1960 · '+b.g+' · 🔗 = tiene referencia/concordancia · toca un versículo para verla · déjalo presionado y toca más para subrayar varios</div>';
+function renderMain(){renderChapterBar();let b=B[S.bi],h='<h2>'+b.n+' '+S.ch+'</h2><div class="sub">Reina-Valera 1960 · '+b.g+' · 🟡 REF = tiene referencia/concordancia · toca un versículo para verla · déjalo presionado y toca más para subrayar varios</div>';
  h+=crumbHtml();h+='<div class="row"><button onclick="intro()">📘 Introducción</button><button onclick="speak()">🔊 Escuchar capítulo</button><button onclick="openChapters(S.bi)">▦ Capítulos</button></div>';
  b.c[S.ch-1].forEach((t,i)=>{let v=i+1,k=key(S.bi,S.ch,v),ti=b.ti[S.ch+':'+v],refs=(window.REFS&&window.REFS[k])||[];
   if(ti)ti.forEach(x=>h+='<div class="sec">'+x+'</div>');
@@ -437,4 +437,4 @@ function setNoteColor(c){if(!S.noteColors)S.noteColors={};S.noteColors[key()]=c;
 function restoreAuto(){try{let b=JSON.parse(localStorage.getItem('bibliaSergio_bk1')||'null');if(b&&b.data){S=Object.assign(S,b.data);save();apply();render();toast('Respaldo automático restaurado')}else toast('Sin respaldo automático todavía')}catch(e){toast('Respaldo no válido')}}
 function render(){renderBooks();renderMain();renderStudy()}
 ensureNav();initMapGestures();initPhraseHl();apply();render();
-</script><script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
+</script><script>if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded)return;reloaded=true;location.reload()});addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=3',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))}</script></body></html>
