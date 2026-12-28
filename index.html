@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="https://lh3.googleusercontent.com/d/1Ze2bMBM84tEkR7e3lHQPNlo5ZwnoxL74=w180"><link rel="icon" type="image/png" sizes="192x192" href="https://lh3.googleusercontent.com/d/1hrTpEL_Zy6WV3MaCL-cTomRM2TswqSUT=w192"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Biblia Estudio"><meta name="theme-color" content="#8a5a2b">
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="color-scheme" content="light dark"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="https://lh3.googleusercontent.com/d/1Ze2bMBM84tEkR7e3lHQPNlo5ZwnoxL74=w180"><link rel="icon" type="image/png" sizes="192x192" href="https://lh3.googleusercontent.com/d/1hrTpEL_Zy6WV3MaCL-cTomRM2TswqSUT=w192"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Biblia Estudio"><meta name="theme-color" content="#8a5a2b">
 <title>Biblia de Estudio RVR1960</title>
 <style>
 :root{--bg:#f3e9d2;--panel:#fff8ea;--panel2:#efe0c3;--ink:#2b2118;--mut:#7a6a55;--acc:#8a5a2b;--acc2:#b7791f;--line:#d9c39a;--hl:#ffe08a;--fs:21px;--font:Georgia,'Times New Roman',serif}
@@ -181,9 +181,36 @@ html,body{height:100dvh;overscroll-behavior:none}
 #ajustesBtn{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:900;white-space:nowrap}
 #updateBtn{display:none;align-items:center;gap:4px;background:#16a34a;color:#fff;border:0;font-size:12px;font-weight:900;padding:7px 12px;border-radius:99px;white-space:nowrap;box-shadow:0 2px 8px rgba(22,163,74,.35);min-height:34px}
 #updateBtn.on{display:inline-flex}
+
+/* ===== pulido app iPhone: sin zoom de página, sin rebote, nada tapado ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-y}
+html,body{overflow:hidden;overscroll-behavior:none;position:fixed;inset:0;width:100%}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;-webkit-tap-highlight-color:transparent}
+header,#chapterBar,#bottomNav,.tabs,.sheetHead,#hlBar,#mapHead{-webkit-user-select:none;user-select:none}
+button{touch-action:pan-x pan-y}
+main,aside,.modal>div{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;scrollbar-gutter:stable}
+input,select,textarea{font-size:16px}
+#mapStage,#mapStage *{touch-action:none}
+.v{-webkit-user-select:text;user-select:text}
+main>*{max-width:760px;margin-left:auto;margin-right:auto}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+#updateBtn{min-height:48px;font-size:15px;padding:10px 14px}
+@media(max-width:900px){
+ header{gap:6px}
+ header h1{font-size:15px;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
+ header button{min-height:48px;min-width:48px;padding:8px 9px}
+ #ajustesBtn{padding:8px 10px}
+ #themeBtn{min-width:48px}
+ .tabs button{min-height:50px}
+ .book{min-height:48px}
+ .ref{min-height:44px;display:inline-flex;align-items:center}
+ #chapterBar button{min-height:52px}
+ main{scroll-padding-top:14px}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}main{scroll-behavior:auto}}
 </style></head><body>
 <header><button class="hideM" onclick="toggle('left')">☰ Libros</button><h1>📖 <span style="color:var(--acc)">RVR1960</span></h1><div class="sp"></div>
-<button class="fsBtn" onclick="setFs(-1)" title="Letra más chica" aria-label="Letra más chica">A−</button><button class="fsBtn" onclick="setFs(1)" title="Letra más grande" aria-label="Letra más grande">A+</button><button class="hideM" onclick="goDay()">✨ Hoy</button><button class="hideM" onclick="speak()" title="Escuchar capítulo" aria-label="Escuchar capítulo">🔊</button><button class="hideM" onclick="toggle('right')">🔎 Estudio</button><button type="button" id="updateBtn" onclick="forceUpdate()" title="Toca para actualizar">⬆️ Actualización disponible</button><button id="ajustesBtn" onclick="openAjustes()" title="Ajustes: tipografía y tamaño de letra" aria-label="Abrir ajustes, tipografía y tamaño de letra">⚙️ Ajustes</button><button id="themeBtn" onclick="setTheme()" title="Papiro / oscuro" aria-label="Cambiar tema papiro u oscuro">🌙</button></header>
+<button class="fsBtn" onclick="setFs(-1)" title="Letra más chica" aria-label="Letra más chica">A−</button><button class="fsBtn" onclick="setFs(1)" title="Letra más grande" aria-label="Letra más grande">A+</button><button class="hideM" onclick="goDay()">✨ Hoy</button><button class="hideM" onclick="speak()" title="Escuchar capítulo" aria-label="Escuchar capítulo">🔊</button><button class="hideM" onclick="toggle('right')">🔎 Estudio</button><button type="button" id="updateBtn" onclick="forceUpdate()" title="Toca para actualizar">⬆️ Actualizar</button><button id="ajustesBtn" onclick="openAjustes()" title="Ajustes: tipografía y tamaño de letra" aria-label="Abrir ajustes, tipografía y tamaño de letra">⚙️ Ajustes</button><button id="themeBtn" onclick="setTheme()" title="Papiro / oscuro" aria-label="Cambiar tema papiro u oscuro">🌙</button></header>
 <div id="app">
 <aside class="left" id="left"><div class="sheetHead"><b>☰ Libros</b><button onclick="closePanels()">✕ Cerrar</button></div><input type="search" id="bookSearch" placeholder="🔎 Buscar libro…" oninput="renderBooks()"><div class="small" style="margin:9px 2px">Toca un libro y elige capítulo en la cuadrícula.</div><div id="books"></div></aside>
 <section class="center"><div id="chapterBar"></div><main id="main"></main><button id="topBtn" onclick="toTop()" title="Volver arriba">↑ Arriba</button></section>
@@ -200,7 +227,7 @@ let S=JSON.parse(localStorage.getItem('bibliaSergio')||'{}');
 S=Object.assign({bi:42,ch:3,v:16,tab:'estudio',dark:false,fs:21,font:0,notes:{},hl:{},phraseHl:{},fav:{},marks:{},hist:[],nav:[],navIdx:-1,plan:{},compare:'LBLA',rate:.95,noteColors:{}},S);
 const FONTS=["Georgia,'Times New Roman',serif","'Palatino Linotype',Palatino,serif","system-ui,sans-serif","'Book Antiqua',Georgia,serif","Verdana,sans-serif"];
 let _bkT=0;function save(){localStorage.setItem('bibliaSergio',JSON.stringify(S));let now=Date.now();if(now-_bkT>8000){_bkT=now;try{localStorage.setItem('bibliaSergio_bk2',localStorage.getItem('bibliaSergio_bk1')||'');localStorage.setItem('bibliaSergio_bk1',JSON.stringify({when:new Date().toISOString(),data:S}))}catch(e){}}}
-const APP_BUILD='2026-12-27-d';
+const APP_BUILD='2026-12-28-a';
 let _actDisponible=false,_actAplicando=false,_actUltimoChequeo=0;
 function _pintarBadgeAct(){let b=$('updateBtn');if(b)b.classList.toggle('on',!!_actDisponible)}
 async function buscarActualizacion(){if(!/^https?:$/.test(location.protocol)||navigator.onLine===false)return;_actUltimoChequeo=Date.now();
@@ -458,6 +485,18 @@ function restoreAuto(){try{let b=JSON.parse(localStorage.getItem('bibliaSergio_b
 function render(){renderBooks();renderMain();renderStudy()}
 ensureNav();initMapGestures();initPhraseHl();apply();render();
 </script><script>
+
+/* Sin zoom de página (como app); el zoom de mapas sigue en #mapStage */
+(function(){
+ var enMapa=function(e){return e.target&&e.target.closest&&e.target.closest('#mapStage')};
+ ['gesturestart','gesturechange','gestureend'].forEach(function(t){
+   document.addEventListener(t,function(e){if(!enMapa(e))e.preventDefault()},{passive:false});
+ });
+ document.addEventListener('touchmove',function(e){
+   if(e.touches&&e.touches.length>1&&!enMapa(e))e.preventDefault();
+ },{passive:false});
+ document.addEventListener('dblclick',function(e){if(!enMapa(e))e.preventDefault()});
+})();
 addEventListener('load',()=>{setTimeout(buscarActualizacion,2500);setTimeout(_pintarBadgeAct,800)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-_actUltimoChequeo>2*60*1000)buscarActualizacion()});
 setInterval(buscarActualizacion,10*60*1000);
