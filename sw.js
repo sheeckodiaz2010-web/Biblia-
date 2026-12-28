@@ -1,4 +1,4 @@
-const C='biblia-estudio-v6-ajustes';
+const C='biblia-estudio-v7-icono-png';
 const CORE=['./','index.html','manifest.webmanifest','apple-touch-icon.png','icon-192.png','icon-512.png','assets/data.js','assets/refs.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>Promise.all(CORE.map(u=>fetch(u,{cache:'reload'}).then(r=>c.put(u,r)).catch(()=>{}))))));
 self.addEventListener('message',e=>{if(e.data&&e.data.type==='SKIP_WAITING')self.skipWaiting()});

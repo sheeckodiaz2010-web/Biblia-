@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=4"><link rel="icon" href="icon-192.png?v=4"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Biblia Estudio"><meta name="theme-color" content="#8a5a2b">
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="https://lh3.googleusercontent.com/d/1Ze2bMBM84tEkR7e3lHQPNlo5ZwnoxL74=w180"><link rel="icon" type="image/png" sizes="192x192" href="https://lh3.googleusercontent.com/d/1hrTpEL_Zy6WV3MaCL-cTomRM2TswqSUT=w192"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Biblia Estudio"><meta name="theme-color" content="#8a5a2b">
 <title>Biblia de Estudio RVR1960</title>
 <style>
 :root{--bg:#f3e9d2;--panel:#fff8ea;--panel2:#efe0c3;--ink:#2b2118;--mut:#7a6a55;--acc:#8a5a2b;--acc2:#b7791f;--line:#d9c39a;--hl:#ffe08a;--fs:21px;--font:Georgia,'Times New Roman',serif}
@@ -200,7 +200,7 @@ let S=JSON.parse(localStorage.getItem('bibliaSergio')||'{}');
 S=Object.assign({bi:42,ch:3,v:16,tab:'estudio',dark:false,fs:21,font:0,notes:{},hl:{},phraseHl:{},fav:{},marks:{},hist:[],nav:[],navIdx:-1,plan:{},compare:'LBLA',rate:.95,noteColors:{}},S);
 const FONTS=["Georgia,'Times New Roman',serif","'Palatino Linotype',Palatino,serif","system-ui,sans-serif","'Book Antiqua',Georgia,serif","Verdana,sans-serif"];
 let _bkT=0;function save(){localStorage.setItem('bibliaSergio',JSON.stringify(S));let now=Date.now();if(now-_bkT>8000){_bkT=now;try{localStorage.setItem('bibliaSergio_bk2',localStorage.getItem('bibliaSergio_bk1')||'');localStorage.setItem('bibliaSergio_bk1',JSON.stringify({when:new Date().toISOString(),data:S}))}catch(e){}}}
-const APP_BUILD='2026-12-27-c';
+const APP_BUILD='2026-12-27-d';
 let _actDisponible=false,_actAplicando=false,_actUltimoChequeo=0;
 function _pintarBadgeAct(){let b=$('updateBtn');if(b)b.classList.toggle('on',!!_actDisponible)}
 async function buscarActualizacion(){if(!/^https?:$/.test(location.protocol)||navigator.onLine===false)return;_actUltimoChequeo=Date.now();
