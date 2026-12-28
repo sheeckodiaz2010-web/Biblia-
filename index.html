@@ -178,11 +178,12 @@ html,body{height:100dvh;overscroll-behavior:none}
   input[type=range]{width:100%;min-height:44px;accent-color:var(--acc)}
 }
 @media(min-width:901px){input[type=range]{width:220px;accent-color:var(--acc)}}
+#ajustesBtn{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:900;white-space:nowrap}
 #updateBtn{display:none;align-items:center;gap:4px;background:#16a34a;color:#fff;border:0;font-size:12px;font-weight:900;padding:7px 12px;border-radius:99px;white-space:nowrap;box-shadow:0 2px 8px rgba(22,163,74,.35);min-height:34px}
 #updateBtn.on{display:inline-flex}
 </style></head><body>
 <header><button class="hideM" onclick="toggle('left')">☰ Libros</button><h1>📖 <span style="color:var(--acc)">RVR1960</span></h1><div class="sp"></div>
-<button class="fsBtn" onclick="setFs(-1)" title="Letra más chica" aria-label="Letra más chica">A−</button><button class="fsBtn" onclick="setFs(1)" title="Letra más grande" aria-label="Letra más grande">A+</button><button class="hideM" onclick="goDay()">✨ Hoy</button><button onclick="speak()" title="Escuchar capítulo" aria-label="Escuchar capítulo">🔊</button><button class="hideM" onclick="toggle('right')">🔎 Estudio</button><button type="button" id="updateBtn" onclick="forceUpdate()" title="Toca para actualizar">⬆️ Actualización disponible</button><button id="themeBtn" onclick="setTheme()" title="Papiro / oscuro" aria-label="Cambiar tema papiro u oscuro">🌙</button></header>
+<button class="fsBtn" onclick="setFs(-1)" title="Letra más chica" aria-label="Letra más chica">A−</button><button class="fsBtn" onclick="setFs(1)" title="Letra más grande" aria-label="Letra más grande">A+</button><button class="hideM" onclick="goDay()">✨ Hoy</button><button class="hideM" onclick="speak()" title="Escuchar capítulo" aria-label="Escuchar capítulo">🔊</button><button class="hideM" onclick="toggle('right')">🔎 Estudio</button><button type="button" id="updateBtn" onclick="forceUpdate()" title="Toca para actualizar">⬆️ Actualización disponible</button><button id="ajustesBtn" onclick="openAjustes()" title="Ajustes: tipografía y tamaño de letra" aria-label="Abrir ajustes, tipografía y tamaño de letra">⚙️ Ajustes</button><button id="themeBtn" onclick="setTheme()" title="Papiro / oscuro" aria-label="Cambiar tema papiro u oscuro">🌙</button></header>
 <div id="app">
 <aside class="left" id="left"><div class="sheetHead"><b>☰ Libros</b><button onclick="closePanels()">✕ Cerrar</button></div><input type="search" id="bookSearch" placeholder="🔎 Buscar libro…" oninput="renderBooks()"><div class="small" style="margin:9px 2px">Toca un libro y elige capítulo en la cuadrícula.</div><div id="books"></div></aside>
 <section class="center"><div id="chapterBar"></div><main id="main"></main><button id="topBtn" onclick="toTop()" title="Volver arriba">↑ Arriba</button></section>
@@ -199,7 +200,7 @@ let S=JSON.parse(localStorage.getItem('bibliaSergio')||'{}');
 S=Object.assign({bi:42,ch:3,v:16,tab:'estudio',dark:false,fs:21,font:0,notes:{},hl:{},phraseHl:{},fav:{},marks:{},hist:[],nav:[],navIdx:-1,plan:{},compare:'LBLA',rate:.95,noteColors:{}},S);
 const FONTS=["Georgia,'Times New Roman',serif","'Palatino Linotype',Palatino,serif","system-ui,sans-serif","'Book Antiqua',Georgia,serif","Verdana,sans-serif"];
 let _bkT=0;function save(){localStorage.setItem('bibliaSergio',JSON.stringify(S));let now=Date.now();if(now-_bkT>8000){_bkT=now;try{localStorage.setItem('bibliaSergio_bk2',localStorage.getItem('bibliaSergio_bk1')||'');localStorage.setItem('bibliaSergio_bk1',JSON.stringify({when:new Date().toISOString(),data:S}))}catch(e){}}}
-const APP_BUILD='2026-12-27-b';
+const APP_BUILD='2026-12-27-c';
 let _actDisponible=false,_actAplicando=false,_actUltimoChequeo=0;
 function _pintarBadgeAct(){let b=$('updateBtn');if(b)b.classList.toggle('on',!!_actDisponible)}
 async function buscarActualizacion(){if(!/^https?:$/.test(location.protocol)||navigator.onLine===false)return;_actUltimoChequeo=Date.now();
@@ -216,6 +217,7 @@ async function forceUpdate(){if(_actAplicando)return;_actAplicando=true;let b=$(
 function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2200)}
 function toggle(s){let other=s==='left'?'right':'left';$(other).classList.remove('show');$(s).classList.toggle('show');syncBackdrop()}
 function closePanels(){$('left').classList.remove('show');$('right').classList.remove('show');syncBackdrop()}
+function openAjustes(){S.tab='ajustes';save();renderStudy();$('left').classList.remove('show');$('right').classList.add('show');syncBackdrop();let r=$('right');if(r)r.scrollTop=0}
 function syncBackdrop(){$('backdrop').classList.toggle('open',$('left').classList.contains('show')||$('right').classList.contains('show'))}
 function setFs(d){S.fs=Math.min(34,Math.max(15,S.fs+d));apply();save();toast('Letra '+S.fs);if(S.tab==='ajustes')renderStudy()}
 let _loading={};function loadData(src,cb){if(_loading[src]){_loading[src].push(cb);return}_loading[src]=[cb];
@@ -368,9 +370,11 @@ function renderStudy(){renderTabs();let h='',k=key();
  if(S.tab==='planes'){h+=plansHtml()}
  if(S.tab==='mapas'){h+=mapsHtml()}
  if(S.tab==='ajustes'){
-  h+='<div class="card"><h3>Ajustes</h3><p>Tema: <button onclick="setTheme()">'+(S.dark?'Oscuro':'Papiro cálido')+' — cambiar</button></p>'+
-  '<p>Letra tamaño: <button onclick="setFs(-1)">A−</button> <b>'+S.fs+'</b> <button onclick="setFs(1)">A+</button></p><input type="range" min="15" max="34" step="1" value="'+S.fs+'" aria-label="Tamaño de letra" oninput="S.fs=+this.value;apply();save()">'+
-  '<p>Tipo de letra: <select onchange="S.font=+this.value;apply();save()">'+['Serif clásica','Palatino','Moderna limpia','Book Antiqua','Verdana'].map((f,i)=>'<option value="'+i+'" '+(S.font===i?'selected':'')+'>'+f+'</option>').join('')+'</select></p>'+
+  h+='<div class="card"><h3>⚙️ Ajustes</h3>'+
+  '<p><b>✍️ Tipografía</b> (tipo de letra)<br><select style="width:100%;min-height:52px;font-size:18px;margin-top:6px" aria-label="Tipografía" onchange="S.font=+this.value;apply();save();renderStudy()">'+['Serif clásica','Palatino','Moderna limpia','Book Antiqua','Verdana'].map((f,i)=>'<option value="'+i+'" '+(S.font===i?'selected':'')+'>'+f+'</option>').join('')+'</select></p>'+
+  '<p style="font-family:var(--font);font-size:var(--fs);line-height:1.5;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px">En el principio creó Dios los cielos y la tierra.</p>'+
+  '<p><b>🔠 Tamaño de letra: '+S.fs+'</b><br><button onclick="setFs(-1)" aria-label="Letra más chica">A−</button> <button onclick="setFs(1)" aria-label="Letra más grande">A+</button></p><input type="range" min="15" max="34" step="1" value="'+S.fs+'" aria-label="Tamaño de letra" style="width:100%" oninput="S.fs=+this.value;apply();save()" onchange="renderStudy()">'+
+  '<p><b>Tema:</b> <button onclick="setTheme();renderStudy()">'+(S.dark?'Oscuro':'Papiro cálido')+' — cambiar</button></p>'+
   '<p>Velocidad audio: '+[.75,.95,1.15,1.35].map(r=>'<button class="rateBtn '+((S.rate||.95)===r?'on':'')+'" onclick="S.rate='+r+';save();renderStudy()">'+r+'×</button>').join(' ')+'</p>'+
   '<p>Respaldo automático en este teléfono ✓ · <button onclick="exportNotes()">Exportar respaldo</button> <button onclick="restoreAuto()">Restaurar automático</button></p>'+
   '<p class="small">Todo offline. Datos: RVR1960 Sherlock182 JSON · referencias CodexObsidiana (5,834 versículos) · Strong Open Scriptures · comparar LBLA/DHH/NVI PabloB1988. RVR1960 y versiones modernas tienen derechos de sus editoriales; uso personal.</p></div>';
