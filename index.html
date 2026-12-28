@@ -19,6 +19,7 @@ h2{font-family:Georgia,serif;font-size:34px;margin:0 0 4px}.sub{color:var(--mut)
 .v{font-family:var(--font);font-size:var(--fs);line-height:1.75;padding:5px 8px;border-radius:10px;cursor:pointer}
 .v:hover{background:var(--panel2)}.v.sel{outline:2px solid var(--acc);background:var(--panel)}
 .v sup{color:var(--acc);font-weight:700;font-size:.62em;margin-right:7px}
+.refmark{display:inline-flex;align-items:center;gap:2px;vertical-align:super;background:linear-gradient(180deg,#e8bc63,#b7791f);color:#fff;font-family:system-ui,sans-serif;font-size:11px;font-weight:900;line-height:1;padding:3px 6px;border-radius:999px;margin:0 7px 0 2px;box-shadow:0 2px 6px #0003;white-space:nowrap}.v.hasref sup{color:var(--acc2)}
 .v.fav sup:after{content:' ★'} .v.noted{border-left:4px solid var(--acc2)}
 .hl-amarillo{background:#ffe08a!important;color:#2b2118}.hl-verde{background:#bfe3b4!important;color:#1d2b18}.hl-rosa{background:#f6c6d3!important;color:#33151d}.hl-azul{background:#bcd7f5!important;color:#14263d}.hl-morado{background:#ddc7f5!important;color:#2a1745}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.tabs button{padding:7px 9px;font-size:14px}
@@ -240,11 +241,11 @@ function openChapters(bi){let b=B[bi];$('modalBody').innerHTML='<h2>'+b.n+'</h2>
 function openVerses(){let b=B[S.bi];$('modalBody').innerHTML='<h2>'+b.n+' '+S.ch+'</h2><div class="sub">Elige versículo</div><div class="chapterGrid">'+b.c[S.ch-1].map((_,i)=>'<button class="'+(i+1===S.v?'on':'')+'" onclick="closeModal();go(S.bi,S.ch,'+(i+1)+')">'+(i+1)+'</button>').join('')+'</div><div class="row" style="margin-top:16px"><button onclick="closeModal()">Cerrar</button></div>';$('modal').style.display='flex'}
 function closeModal(){$('modal').style.display='none';closePanels()}
 function toTop(){$('main').scrollTo({top:0,behavior:'smooth'})}
-function renderMain(){renderChapterBar();let b=B[S.bi],h='<h2>'+b.n+' '+S.ch+'</h2><div class="sub">Reina-Valera 1960 · '+b.g+' · toca un versículo para su concordancia · déjalo presionado y toca más para subrayar varios</div>';
+function renderMain(){renderChapterBar();let b=B[S.bi],h='<h2>'+b.n+' '+S.ch+'</h2><div class="sub">Reina-Valera 1960 · '+b.g+' · 🔗 = tiene referencia/concordancia · toca un versículo para verla · déjalo presionado y toca más para subrayar varios</div>';
  h+=crumbHtml();h+='<div class="row"><button onclick="intro()">📘 Introducción</button><button onclick="speak()">🔊 Escuchar capítulo</button><button onclick="openChapters(S.bi)">▦ Capítulos</button></div>';
- b.c[S.ch-1].forEach((t,i)=>{let v=i+1,k=key(S.bi,S.ch,v),ti=b.ti[S.ch+':'+v];
+ b.c[S.ch-1].forEach((t,i)=>{let v=i+1,k=key(S.bi,S.ch,v),ti=b.ti[S.ch+':'+v],refs=(window.REFS&&window.REFS[k])||[];
   if(ti)ti.forEach(x=>h+='<div class="sec">'+x+'</div>');
-  h+='<div class="v '+(v===S.v?'sel':'')+' '+(S.hl[k]?'hl-'+S.hl[k]:'')+' '+(S.fav[k]?'fav':'')+' '+(S.notes[k]?'noted':'')+' '+(typeof multiSel!=='undefined'&&multiSel.has(k)?'multi':'')+'" data-v="'+v+'" onpointerdown="versePressStart(event,'+v+')" onpointerup="versePressEnd(event)" onpointercancel="versePressEnd(event)" onpointermove="versePressMove(event)" oncontextmenu="return verseContext(event,'+v+')" onclick="sel('+v+')"><sup>'+v+'</sup><span class="vtext">'+verseHtml(k,t)+'</span></div>'});
+  h+='<div class="v '+(refs.length?'hasref ':'')+(v===S.v?'sel':'')+' '+(S.hl[k]?'hl-'+S.hl[k]:'')+' '+(S.fav[k]?'fav':'')+' '+(S.notes[k]?'noted':'')+' '+(typeof multiSel!=='undefined'&&multiSel.has(k)?'multi':'')+'" data-v="'+v+'" onpointerdown="versePressStart(event,'+v+')" onpointerup="versePressEnd(event)" onpointercancel="versePressEnd(event)" onpointermove="versePressMove(event)" oncontextmenu="return verseContext(event,'+v+')" onclick="sel('+v+')"'+(refs.length?' title="Tiene '+refs.length+' referencia(s) — toca para ver su concordancia"':'')+'><sup>'+v+'</sup>'+(refs.length?'<span class="refmark" aria-label="Tiene '+refs.length+' referencias">🔗'+refs.length+'</span>':'')+'<span class="vtext">'+verseHtml(k,t)+'</span></div>'});
  $('main').innerHTML=h}
 
 function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
