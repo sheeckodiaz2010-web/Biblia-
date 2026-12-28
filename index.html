@@ -178,9 +178,11 @@ html,body{height:100dvh;overscroll-behavior:none}
   input[type=range]{width:100%;min-height:44px;accent-color:var(--acc)}
 }
 @media(min-width:901px){input[type=range]{width:220px;accent-color:var(--acc)}}
+#updateBtn{display:none;align-items:center;gap:4px;background:#16a34a;color:#fff;border:0;font-size:12px;font-weight:900;padding:7px 12px;border-radius:99px;white-space:nowrap;box-shadow:0 2px 8px rgba(22,163,74,.35);min-height:34px}
+#updateBtn.on{display:inline-flex}
 </style></head><body>
 <header><button class="hideM" onclick="toggle('left')">☰ Libros</button><h1>📖 <span style="color:var(--acc)">RVR1960</span></h1><div class="sp"></div>
-<button class="fsBtn" onclick="setFs(-1)" title="Letra más chica" aria-label="Letra más chica">A−</button><button class="fsBtn" onclick="setFs(1)" title="Letra más grande" aria-label="Letra más grande">A+</button><button class="hideM" onclick="goDay()">✨ Hoy</button><button onclick="speak()" title="Escuchar capítulo" aria-label="Escuchar capítulo">🔊</button><button class="hideM" onclick="toggle('right')">🔎 Estudio</button><button id="updateBtn" onclick="forceUpdate()" style="background:#8a5a2b;color:#fff;font-weight:800;border:2px solid #e8bc63">⟳ Actualizar</button><button id="themeBtn" onclick="setTheme()" title="Papiro / oscuro" aria-label="Cambiar tema papiro u oscuro">🌙</button></header>
+<button class="fsBtn" onclick="setFs(-1)" title="Letra más chica" aria-label="Letra más chica">A−</button><button class="fsBtn" onclick="setFs(1)" title="Letra más grande" aria-label="Letra más grande">A+</button><button class="hideM" onclick="goDay()">✨ Hoy</button><button onclick="speak()" title="Escuchar capítulo" aria-label="Escuchar capítulo">🔊</button><button class="hideM" onclick="toggle('right')">🔎 Estudio</button><button type="button" id="updateBtn" onclick="forceUpdate()" title="Toca para actualizar">⬆️ Actualización disponible</button><button id="themeBtn" onclick="setTheme()" title="Papiro / oscuro" aria-label="Cambiar tema papiro u oscuro">🌙</button></header>
 <div id="app">
 <aside class="left" id="left"><div class="sheetHead"><b>☰ Libros</b><button onclick="closePanels()">✕ Cerrar</button></div><input type="search" id="bookSearch" placeholder="🔎 Buscar libro…" oninput="renderBooks()"><div class="small" style="margin:9px 2px">Toca un libro y elige capítulo en la cuadrícula.</div><div id="books"></div></aside>
 <section class="center"><div id="chapterBar"></div><main id="main"></main><button id="topBtn" onclick="toTop()" title="Volver arriba">↑ Arriba</button></section>
@@ -197,7 +199,20 @@ let S=JSON.parse(localStorage.getItem('bibliaSergio')||'{}');
 S=Object.assign({bi:42,ch:3,v:16,tab:'estudio',dark:false,fs:21,font:0,notes:{},hl:{},phraseHl:{},fav:{},marks:{},hist:[],nav:[],navIdx:-1,plan:{},compare:'LBLA',rate:.95,noteColors:{}},S);
 const FONTS=["Georgia,'Times New Roman',serif","'Palatino Linotype',Palatino,serif","system-ui,sans-serif","'Book Antiqua',Georgia,serif","Verdana,sans-serif"];
 let _bkT=0;function save(){localStorage.setItem('bibliaSergio',JSON.stringify(S));let now=Date.now();if(now-_bkT>8000){_bkT=now;try{localStorage.setItem('bibliaSergio_bk2',localStorage.getItem('bibliaSergio_bk1')||'');localStorage.setItem('bibliaSergio_bk1',JSON.stringify({when:new Date().toISOString(),data:S}))}catch(e){}}}
-async function forceUpdate(){let b=$('updateBtn');if(b){b.disabled=true;b.textContent='Actualizando…'}try{if('serviceWorker' in navigator){let rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}if(window.caches){let ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}location.replace(location.pathname+'?v='+Date.now())}
+const APP_BUILD='2026-12-27-b';
+let _actDisponible=false,_actAplicando=false,_actUltimoChequeo=0;
+function _pintarBadgeAct(){let b=$('updateBtn');if(b)b.classList.toggle('on',!!_actDisponible)}
+async function buscarActualizacion(){if(!/^https?:$/.test(location.protocol)||navigator.onLine===false)return;_actUltimoChequeo=Date.now();
+ try{let r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+  let m=(await r.text()).match(/APP_BUILD\s*=\s*'([0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9]+)'/);
+  if(m){_actDisponible=(m[1]!==APP_BUILD);_pintarBadgeAct()}}catch(e){}}
+async function forceUpdate(){if(_actAplicando)return;_actAplicando=true;let b=$('updateBtn');if(b){b.disabled=true;b.textContent='Actualizando…'}
+ try{save()}catch(e){}
+ try{if('serviceWorker' in navigator){let reg=await navigator.serviceWorker.getRegistration();
+   if(reg&&reg.waiting){reg.waiting.postMessage({type:'SKIP_WAITING'});await new Promise(r=>setTimeout(r,600))}
+   let rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}
+  if(window.caches){let ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}
+ location.replace(location.pathname+'?v='+Date.now())}
 function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2200)}
 function toggle(s){let other=s==='left'?'right':'left';$(other).classList.remove('show');$(s).classList.toggle('show');syncBackdrop()}
 function closePanels(){$('left').classList.remove('show');$('right').classList.remove('show');syncBackdrop()}
@@ -438,4 +453,20 @@ function setNoteColor(c){if(!S.noteColors)S.noteColors={};S.noteColors[key()]=c;
 function restoreAuto(){try{let b=JSON.parse(localStorage.getItem('bibliaSergio_bk1')||'null');if(b&&b.data){S=Object.assign(S,b.data);save();apply();render();toast('Respaldo automático restaurado')}else toast('Sin respaldo automático todavía')}catch(e){toast('Respaldo no válido')}}
 function render(){renderBooks();renderMain();renderStudy()}
 ensureNav();initMapGestures();initPhraseHl();apply();render();
-</script><script>if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded)return;reloaded=true;location.reload()});addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=3',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))}</script></body></html>
+</script><script>
+addEventListener('load',()=>{setTimeout(buscarActualizacion,2500);setTimeout(_pintarBadgeAct,800)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-_actUltimoChequeo>2*60*1000)buscarActualizacion()});
+setInterval(buscarActualizacion,10*60*1000);
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+ const habiaControlador=!!navigator.serviceWorker.controller;let reloaded=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded)return;
+   if(_actAplicando){reloaded=true;return}
+   if(habiaControlador){_actDisponible=true;_pintarBadgeAct()}});
+ addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+   if(reg.waiting&&navigator.serviceWorker.controller){_actDisponible=true;_pintarBadgeAct()}
+   reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;
+     nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){_actDisponible=true;_pintarBadgeAct()}})});
+   reg.update().catch(()=>{});
+ }).catch(()=>{}));
+}
+</script></body></html>
