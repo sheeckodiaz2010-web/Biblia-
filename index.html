@@ -204,6 +204,7 @@ function setFs(d){S.fs=Math.min(34,Math.max(15,S.fs+d));apply();save();toast('Le
 let _loading={};function loadData(src,cb){if(_loading[src]){_loading[src].push(cb);return}_loading[src]=[cb];
  let sc=document.createElement('script');sc.src=src;sc.onload=()=>{_loading[src].forEach(f=>f());delete _loading[src]};
  sc.onerror=()=>{toast('No cargó, revisa tu conexión');delete _loading[src]};document.head.appendChild(sc)}
+function loadCompare(cb){let f=['assets/compare-lbla.js','assets/compare-dhh.js','assets/compare-nvi.js'],i=0;let next=()=>{if(i>=f.length)return cb();loadData(f[i++],next)};next()}
 function setTheme(){S.dark=!S.dark;apply();save()}
 function apply(){document.body.classList.toggle('dark',S.dark);let tb=$('themeBtn');if(tb)tb.textContent=S.dark?'☀️':'🌙';document.documentElement.style.setProperty('--fs',S.fs+'px');document.documentElement.style.setProperty('--font',FONTS[S.font])}
 function key(bi=S.bi,ch=S.ch,v=S.v){return bi+':'+ch+':'+v}
@@ -333,7 +334,7 @@ function renderStudy(){renderTabs();let h='',k=key();
   '<input type="search" id="sq" placeholder="G3056 / H430 / palabra"><div class="row" style="margin:8px 0"><button onclick="doStrong()">Buscar</button></div><div id="sres"></div></div>'+
   '<div class="card"><h3>Interlineal</h3><p class="small">Límite exacto: no hay fuente pública verificable con RVR1960 etiquetada palabra por palabra Strong para redistribuir; la RV1909 Strong existe pero no es 1960. Aquí tienes diccionario Strong completo + concordancia exhaustiva en español para rastrear cada palabra.</p></div>';
  }
- if(S.tab==='comparar'&&!window.COMPARE){h+='<div class="card"><h3>Comparar versiones</h3><p>Cargando LBLA, DHH y NVI…</p></div>';loadData('assets/compare.js',()=>{if(S.tab==='comparar')renderStudy()})}
+ if(S.tab==='comparar'&&!window.COMPARE){h+='<div class="card"><h3>Comparar versiones</h3><p>Cargando LBLA, DHH y NVI…</p></div>';loadCompare(()=>{if(S.tab==='comparar')renderStudy()})}
  if(S.tab==='comparar'&&window.COMPARE){
   h+='<div class="row">'+['LBLA','DHH','NVI'].map(v=>'<button class="'+(S.compare===v?'on':'')+'" onclick="S.compare=\''+v+'\';save();renderStudy()">'+v+'</button>').join('')+'</div>';
   let a=window.COMPARE[S.compare][S.bi][S.ch-1]||[];
